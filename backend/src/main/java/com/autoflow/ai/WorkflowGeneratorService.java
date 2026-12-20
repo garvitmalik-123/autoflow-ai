@@ -36,7 +36,7 @@ public class WorkflowGeneratorService {
     private final String systemPrompt;
 
     public WorkflowGeneratorService(AiService ai, WorkflowValidator validator, ObjectMapper objectMapper,
-            AppProperties props) throws IOException {
+                                    AppProperties props) throws IOException {
         this.ai = ai;
         this.validator = validator;
         this.mapper = objectMapper.copy().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
@@ -54,7 +54,7 @@ public class WorkflowGeneratorService {
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             String message = retry
                     ? request + "\n\nYour previous answer was rejected for these reasons:\n- "
-                            + String.join("\n- ", lastErrors) + "\nReturn the corrected, complete JSON workflow only."
+                    + String.join("\n- ", lastErrors) + "\nReturn the corrected, complete JSON workflow only."
                     : request;
             String raw = ai.call(systemPrompt, message);
             try {
@@ -85,7 +85,14 @@ public class WorkflowGeneratorService {
 
     private WorkflowRequest parse(String raw) throws JsonProcessingException {
         String json = extractJson(raw);
-        WorkflowRequest parsed = mapper.readValue(json, WorkflowRequest.class);
+        WorkflowRequest parsed;
+        try {
+            parsed = mapper.readValue(json, WorkflowRequest.class);
+        } catch (JsonProcessingException e) {
+            // small models sometimes forget the quotes around templates: "input": {{nodes.n2.body}}
+            String repaired = json.replaceAll("(:\\s*)(\\{\\{[^}]*\\}\\})", "$1\"$2\"");
+            parsed = mapper.readValue(repaired, WorkflowRequest.class);
+        }
         if (parsed.nodes() == null || parsed.nodes().isEmpty()) {
             throw new IllegalArgumentException("'nodes' is missing or empty");
         }
