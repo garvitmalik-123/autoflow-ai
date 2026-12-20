@@ -1,0 +1,65 @@
+{
+  "name": "Customer feedback summary and reply",
+  "description": "Summarizes customer feedback, drafts a reply and sends it only after human approval.",
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "MANUAL_TRIGGER",
+      "label": "Trigger",
+      "config": {}
+    },
+    {
+      "id": "n2",
+      "type": "HTTP_REQUEST",
+      "label": "Fetch Feedback",
+      "config": {
+        "url": "https://api.example.com/feedback/latest",
+        "method": "GET"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "AI_SUMMARIZE",
+      "label": "AI Summary",
+      "config": {
+        "input": "{{nodes.n2.body}}",
+        "style": "bullets",
+        "maxSentences": 4
+      }
+    },
+    {
+      "id": "n4",
+      "type": "AI_TEXT",
+      "label": "Generate Reply",
+      "config": {
+        "prompt": "Write a short, polite reply to the customer based on this feedback summary:\n{{nodes.n3.summary}}"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "APPROVAL",
+      "label": "User Approval",
+      "config": {
+        "message": "Review the reply before it is sent: {{nodes.n4.text}}"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "HTTP_REQUEST",
+      "label": "Send Reply",
+      "config": {
+        "url": "https://api.example.com/replies",
+        "method": "POST",
+        "headers": { "Content-Type": "application/json" },
+        "body": "{\"reply\": {{nodes.n4.text | json}}}"
+      }
+    }
+  ],
+  "edges": [
+    { "id": "e1", "source": "n1", "target": "n2" },
+    { "id": "e2", "source": "n2", "target": "n3" },
+    { "id": "e3", "source": "n3", "target": "n4" },
+    { "id": "e4", "source": "n4", "target": "n5" },
+    { "id": "e5", "source": "n5", "target": "n6" }
+  ]
+}

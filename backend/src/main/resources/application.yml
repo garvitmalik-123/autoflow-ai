@@ -1,0 +1,76 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: autoflow-backend
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/autoflow_db}
+      auto-index-creation: true
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: autoflow-engine
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      concurrency: 3
+      ack-mode: record
+  ai:
+    model:
+      embedding: none
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:llama3.2}
+          temperature: 0.2
+  jackson:
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+autoflow:
+  jwt:
+    # REQUIRED: set the JWT_SECRET environment variable (min 32 characters)
+    secret: ${JWT_SECRET}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  kafka:
+    execution-topic: autoflow.executions
+  engine:
+    default-retries: 2
+    retry-delay-ms: 1000
+    max-nodes: 30
+    lock-ttl-seconds: 600
+  http:
+    # Blocks requests to loopback / private networks (SSRF protection)
+    allow-private-hosts: ${ALLOW_PRIVATE_HOSTS:false}
+    timeout-seconds: 15
+    max-response-bytes: 262144
+  ai:
+    cache-ttl-minutes: 60
+    max-generation-attempts: 3
+  scheduler:
+    poll-interval-ms: 30000
+
+logging:
+  level:
+    com.autoflow: INFO

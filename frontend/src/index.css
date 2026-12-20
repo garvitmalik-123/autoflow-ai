@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-navy-950 antialiased; }
+.card { @apply rounded-xl border border-white/10 bg-navy-800/60 p-5 shadow-lg animate-fadeIn; }
+.btn { @apply inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-50; }
+.btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-500; }
+.btn-ghost { @apply btn border border-white/10 text-slate-300 hover:bg-white/5; }
+.btn-danger { @apply btn bg-red-600/80 text-white hover:bg-red-500; }
+.input { @apply w-full rounded-lg border border-white/10 bg-navy-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-brand-500; }
+.react-flow__node { font-family: inherit; }
